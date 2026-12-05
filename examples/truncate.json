@@ -1,0 +1,18 @@
+{
+  "page_size": 8,
+  "description": "Truncation via a passthrough ftruncate does not invalidate the daemon cache; cached reads return bytes beyond the new EOF. An invalidate event fixes them; a normal FUSE truncate is coherent.",
+  "events": [
+    {"type": "seed", "inode": 2, "data": "0123456789ABCDEF"},
+    {"type": "open", "id": "cached_reader", "inode": 2, "mode": "r", "cache": "cached"},
+    {"type": "open", "id": "pt_truncator", "inode": 2, "mode": "r+", "passthrough": true},
+    {"type": "read", "handle": "cached_reader", "offset": 0, "length": 16},
+    {"type": "truncate", "inode": 2, "size": 6, "source": "passthrough", "handle": "pt_truncator"},
+    {"type": "read", "handle": "cached_reader", "offset": 0, "length": 16},
+    {"type": "read", "handle": "cached_reader", "offset": 4, "length": 8},
+    {"type": "invalidate", "inode": 2, "reason": "truncate invalidation"},
+    {"type": "read", "handle": "cached_reader", "offset": 0, "length": 16},
+    {"type": "read", "handle": "cached_reader", "offset": 4, "length": 8},
+    {"type": "truncate", "inode": 2, "size": 3, "source": "fuse"},
+    {"type": "read", "handle": "cached_reader", "offset": 0, "length": 16}
+  ]
+}

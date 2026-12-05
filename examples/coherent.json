@@ -1,0 +1,17 @@
+{
+  "page_size": 8,
+  "description": "Healthy reference: all writes go through the normal FUSE path and invalidate the shared cache, so every read matches the backend. Used by 'python -m passthrough_fsm examples/coherent.json --check'.",
+  "events": [
+    {"type": "seed", "inode": 10, "data": "COHERENT-V1-0000000"},
+    {"type": "open", "id": "reader_a", "inode": 10, "mode": "r", "cache": "cached"},
+    {"type": "open", "id": "reader_b", "inode": 10, "mode": "r", "cache": "cached"},
+    {"type": "open", "id": "fuse_writer", "inode": 10, "mode": "r+"},
+    {"type": "read", "handle": "reader_a", "offset": 0, "length": 64},
+    {"type": "read", "handle": "reader_b", "offset": 0, "length": 64},
+    {"type": "write", "handle": "fuse_writer", "offset": 0, "data": "COHERENT-V2-1111111"},
+    {"type": "read", "handle": "reader_a", "offset": 0, "length": 64},
+    {"type": "read", "handle": "reader_b", "offset": 0, "length": 64},
+    {"type": "invalidate", "inode": 10, "reason": "periodic coherence refresh"},
+    {"type": "read", "handle": "reader_a", "offset": 0, "length": 64}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "page_size": 8,
+  "description": "Mixed I/O: passthrough write bypasses the daemon cache; a cached reader sees stale bytes while a direct-I/O reader sees the new bytes; invalidate recovers the cached reader.",
+  "events": [
+    {"type": "seed", "inode": 1, "data": "OLD:AAAAAAAAAAAAAAAA"},
+    {"type": "open", "id": "cached_reader", "inode": 1, "mode": "r", "cache": "cached"},
+    {"type": "open", "id": "direct_reader", "inode": 1, "mode": "r", "direct_io": true},
+    {"type": "open", "id": "pt_writer", "inode": 1, "mode": "r+", "passthrough": true},
+    {"type": "read", "handle": "cached_reader", "offset": 0, "length": 64},
+    {"type": "read", "handle": "direct_reader", "offset": 0, "length": 64},
+    {"type": "write", "handle": "pt_writer", "offset": 0, "data": "NEW:BBBBBBBBBBBBBBBB"},
+    {"type": "read", "handle": "cached_reader", "offset": 0, "length": 64},
+    {"type": "read", "handle": "direct_reader", "offset": 0, "length": 64},
+    {"type": "invalidate", "inode": 1, "reason": "daemon noticed backend version drift"},
+    {"type": "read", "handle": "cached_reader", "offset": 0, "length": 64}
+  ]
+}

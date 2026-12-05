@@ -1,0 +1,22 @@
+{
+  "page_size": 8,
+  "description": "Daemon restart drops cache/handles/mappings; old handles fail with ESTALE and old passthrough mappings are dangling. Reopen plus invalidate restores coherence; the passthrough invalidation hole can recur until invalidation.",
+  "events": [
+    {"type": "seed", "inode": 3, "data": "RESTART-V1:aaaaaaaaa"},
+    {"type": "open", "id": "cached_old", "inode": 3, "mode": "r", "cache": "cached"},
+    {"type": "open", "id": "pt_old", "inode": 3, "mode": "r+", "passthrough": true},
+    {"type": "read", "handle": "cached_old", "offset": 0, "length": 64},
+    {"type": "write", "handle": "pt_old", "offset": 0, "data": "RESTART-V2:bbbbbbbbb"},
+    {"type": "read", "handle": "cached_old", "offset": 0, "length": 64},
+    {"type": "restart"},
+    {"type": "read", "handle": "cached_old", "offset": 0, "length": 64},
+    {"type": "read", "handle": "pt_old", "offset": 0, "length": 64},
+    {"type": "open", "id": "cached_new", "inode": 3, "mode": "r", "cache": "cached"},
+    {"type": "open", "id": "pt_new", "inode": 3, "mode": "r+", "passthrough": true},
+    {"type": "read", "handle": "cached_new", "offset": 0, "length": 64},
+    {"type": "write", "handle": "pt_new", "offset": 0, "data": "RESTART-V3:ccccccccc"},
+    {"type": "read", "handle": "cached_new", "offset": 0, "length": 64},
+    {"type": "invalidate", "inode": 3, "reason": "post-restart resync invalidation"},
+    {"type": "read", "handle": "cached_new", "offset": 0, "length": 64}
+  ]
+}
